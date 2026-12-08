@@ -258,8 +258,8 @@ function followHandler(dt){let a={x:P.x-Math.sin(P.yaw)*.7+Math.cos(P.yaw)*.95,z
 function updateCourseTask(g,dt){
  let a=g.task,o=a.o,len=courseLength(o);a.t+=dt;let u=clamp((a.t-.65)/(a.duration-.65),0,1),p,y=0,kind='run';
  if(a.t<.65){let entry=dogPoint(o,-len/2);let v=clamp(a.t/.65,0,1);p={x:lerp(a.from.x,entry.x,v),z:lerp(a.from.z,entry.z,v)}}
- else {let lateral=0;if(o.kind==='weave')lateral=Math.sin(u*Math.PI*12)*.58;p=dogPoint(o,(u-.5)*len,lateral);
- if(o.kind==='hurdle'||o.kind==='hoop'){y=Math.sin(Math.PI*u)*(.85+(o.kind==='hoop'?.14:0));kind='jump'}
+ else {let lateral=0;if(o.kind==='weave')lateral=Math.sin(u*Math.PI*6)*.62;p=dogPoint(o,(u-.5)*len,lateral);
+ if(o.kind==='hurdle'||o.kind==='hoop'){y=Math.sin(Math.PI*u)*(o.kind==='hoop'?.43:.85);kind='jump'}
  if(o.kind==='ramp')y=(1-Math.abs(2*u-1))*1.3;
  if(o.kind==='walk')y=Math.min(1,u*4,(1-u)*4)*.78;
  if(o.kind==='tunnel')kind='crouch';
@@ -319,7 +319,7 @@ function drawDogCourse(){
  for(let i=0;i<g.course.length;i++){let o=g.course[i],k=o.kind,color=i<g.index?'#699875':'#f1c452';
  if(k==='hurdle')fence(o.x,o.z,o.r,.55,.55,'#f3e6cc','#b05b48');
  if(k==='weave'){for(let j=0;j<6;j++){let z=-3+j*1.2;box(o,0,.6,z,.095,1.2,.095,j%2?'#f2e7d0':'#487d9d');box(o,0,.045,z,.35,.09,.32,'#a9a99a')}}
- if(k==='tunnel'||k==='hoop'){let zs=k==='tunnel'?[-1.7,-1.2,-.7,-.2,.3,.8,1.3,1.7]:[0],rad=k==='tunnel'?.66:.57,cy=k==='tunnel'?.63:.86;for(let z of zs){for(let j=0;j<14;j++){let a=j*TAU/14,b=(j+1)*TAU/14;segment(o,[Math.cos(a)*rad,cy+Math.sin(a)*rad,z],[Math.cos(b)*rad,cy+Math.sin(b)*rad,z],.07,.07,k==='hoop'?'#c87b42':j%2?'#427a9e':'#79abc0',5)}if(k==='hoop'){box(o,-.8,.55,z,.09,1.1,.12,'#e5d9bd');box(o,.8,.55,z,.09,1.1,.12,'#e5d9bd')}}}
+ if(k==='tunnel'||k==='hoop'){let zs=k==='tunnel'?[-1.7,-1.2,-.7,-.2,.3,.8,1.3,1.7]:[0],rad=k==='tunnel'?.66:.79,cy=k==='tunnel'?.63:1.12;for(let z of zs){for(let j=0;j<14;j++){let a=j*TAU/14,b=(j+1)*TAU/14;segment(o,[Math.cos(a)*rad,cy+Math.sin(a)*rad,z],[Math.cos(b)*rad,cy+Math.sin(b)*rad,z],.07,.07,k==='hoop'?'#c87b42':j%2?'#427a9e':'#79abc0',5)}if(k==='hoop'){box(o,-.8,.55,z,.09,1.1,.12,'#e5d9bd');box(o,.8,.55,z,.09,1.1,.12,'#e5d9bd')}}}
  if(k==='ramp'){for(let side of [-1,1]){box(o,0,.66,side*1.4,1.04,.14,3.08,side>0?'#547c9f':'#d2a34f',side*.435);for(let j=0;j<6;j++){let z=side*(.25+j*.45);box(o,0,Math.max(.08,1.3-Math.abs(z)*.46)+.05,z,1.02,.045,.075,'#e9d9ae')}}}
  if(k==='walk'){box(o,0,.78,0,.65,.13,3,'#537b9a');for(let side of [-1,1]){box(o,0,.39,side*2.25,.65,.13,1.7,'#d8ac52',side*.45);box(o,0,.37,side*1.2,.13,.74,.13,'#7f7970')}}
  if(i===g.index&&!g.done){let entry=dogPoint(o,-courseLength(o)/2);marker(entry.x,entry.z,'#ffdb71',1.55);groundOval(entry.x,entry.z,.8,.8,'#ffd85f66',.055)}
@@ -327,11 +327,11 @@ function drawDogCourse(){
  }}
 function drawDogLabels(){let g=dogGame;if(!isAcademy(g)||g.stage!=='course')return;g.course.forEach((o,i)=>label3(o.x,1.7,o.z,(i+1)+' · '+dogObstacleNames[o.kind]+(i===g.index?' • next':'')))}
 dogModel=function(o,phase=0){
- let d=S.dog,a=dogPoseState,kind=a.kind,p=a.p||0,sc=d.breed==='beagle'?.78:d.breed==='german shepherd'?1.15:1,k={...o,y:(o.y||0)+(a.lift||0)},run=clamp(a.speed/5,0,1),blend=Math.min(1,p*6,(1-p)*6),sit=kind==='sit'||kind==='paw'||kind==='beg',down=kind==='down'||kind==='crouch'||kind==='roll over',bow=kind==='bow',roll=kind==='roll over'?Math.sin(p*TAU)*.35:0;
+ let d=S.dog,a=dogPoseState,kind=a.kind,p=a.p||0,sc=d.breed==='beagle'?.78:d.breed==='german shepherd'?1.15:1,k={...o,y:(o.y||0)+(a.lift||0)},run=clamp(a.speed/5,0,1),blend=Math.min(1,p*6,(1-p)*6),sit=kind==='sit'||kind==='paw'||kind==='beg',down=kind==='down'||kind==='crouch'||kind==='roll over',bow=kind==='bow',roll=kind==='roll over'?p*TAU:0;
  if(!isAcademy()&&kind!=='idle')blend=Math.max(.8,blend);if(kind==='crouch')blend=1;
  if(kind==='spin')k.r+=p*TAU;let low=down?.28*blend:0,rear=sit?.27*blend:0,front=bow?.32*blend:0,beg=kind==='beg'?.27*blend:0,bob=Math.sin(phase*2)*.035*run;
  let coat=d.coat,white=d.breed==='border collie'?'#eee8db':shade(coat,.94),ear=d.breed==='beagle'||d.breed==='labrador',h=.64-low-rear*.45-front*.35+bob+beg*.4;
- let transform=([x,y,z])=>[(x+roll*y)*sc,(y+Math.abs(roll)*Math.abs(x))*sc,z*sc];
+ let transform=([x,y,z])=>{let pivot=.38;if(kind==='roll over')return [(x*Math.cos(roll)-(y-pivot)*Math.sin(roll))*sc,(pivot+x*Math.sin(roll)+(y-pivot)*Math.cos(roll))*sc,z*sc];return [x*sc,y*sc,z*sc]};
  let E=(x,y,z,rx,ry,rz,c,t=0,n=10,m=5)=>ell(k,...transform([x,y,z]),rx*sc,ry*sc,rz*sc,c,t,n,m),L=(a,b,r1,r2,c)=>segment(k,transform(a),transform(b),r1*sc,r2*sc,c,7);
  E(0,h,-.09,.215,.235,.43,coat,-rear*.7+front*.65);E(0,h+.01,.24,.225,.255,.245,coat);E(0,h+.01,.39,.17,.20,.20,white,-.45);
  let headY=h+.24-front*.6+beg*.6,headZ=.51-(kind==='beg'?.12*blend:0);
